@@ -72,11 +72,8 @@ router.post(
   serviceController.createService
 )
 
-// Obtener todos (público para la página principal)
-router.get('/', serviceController.getAllServices)
-
-// Ruta pública para servicios (sin autenticación)
-router.get('/public', serviceController.getAllServices)
+// Obtener todos
+router.get('/', authenticateToken, serviceController.getAllServices)
 
 // Obtener uno por ID
 router.get('/:id', authenticateToken, serviceController.getServiceById)

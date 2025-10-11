@@ -116,8 +116,7 @@
 
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcrypt')
-const { Op } = require('sequelize')
-const { User } = require('../models')
+const User = require('../models/User')
 
 exports.register = async (req, res) => {
   const { username, email, password } = req.body
@@ -125,17 +124,13 @@ exports.register = async (req, res) => {
   try {
     // Validación básica
     if (!username || !email || !password) {
-      return res.status(400).json({ message: 'Username, email y contraseña son requeridos' })
+      return res.status(400).json({ message: 'Email y contraseña son requeridos' })
     }
 
-    // ¿Ya existe ese email o username?
-    const existeUsuario = await User.findOne({
-      where: {
-        [Op.or]: [{ email }, { username }]
-      }
-    })
+    // ¿Ya existe ese email?
+    const existeUsuario = await User.findOne({ email })
     if (existeUsuario) {
-      return res.status(400).json({ message: 'Ese email o username ya está registrado' })
+      return res.status(400).json({ message: 'Ese email ya está registrado' })
     }
 
     // Encriptar contraseña
@@ -143,11 +138,8 @@ exports.register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt)
 
     // Crear usuario
-    const nuevoUsuario = await User.create({
-      username,
-      email,
-      password: hashedPassword
-    })
+    const nuevoUsuario = new User({ username, email, password: hashedPassword })
+    await nuevoUsuario.save()
 
     res.status(201).json({ message: 'Usuario registrado con éxito' })
   } catch (error) {
@@ -166,7 +158,7 @@ exports.login = async (req, res) => {
     }
 
     // Buscar usuario
-    const user = await User.findOne({ where: { email } })
+    const user = await User.findOne({ email })
     if (!user) {
       return res.status(400).json({ message: 'Usuario o contraseña incorrectos' })
     }
@@ -180,7 +172,7 @@ exports.login = async (req, res) => {
     // Generar token JWT
     const token = jwt.sign(
       {
-        userId: user.id,
+        userId: user._id,
         email: user.email,
         role: user.role // Incluimos el rol del usuario en el token
       },

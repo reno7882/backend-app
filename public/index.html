@@ -52,7 +52,7 @@
     <script>
         async function cargarServicios() {
             try {
-                const res = await fetch('/api/services/public') // Ruta pública para servicios
+                const res = await fetch('/api/services') // Asegúrate que esta ruta devuelve los servicios públicos
                 const servicios = await res.json()
 
                 const tbody = document.getElementById('tabla-servicios')

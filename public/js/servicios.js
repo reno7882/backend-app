@@ -17,18 +17,18 @@ async function cargarServicios() {
   const currentUserRole = localStorage.getItem('userRole')
 
   servicios.forEach(s => {
-    const creadorId = s.creadoPor || s.creator?.id
+    const creadorId = s.creadoPor?._id || s.creadoPor
 
-    const puedeEditar = currentUserRole === 'superadmin' || creadorId == currentUserId
+    const puedeEditar = currentUserRole === 'superadmin' || creadorId === currentUserId
 
     const tr = document.createElement('tr')
     tr.innerHTML = `
       <td>${s.nombre}</td>
       <td>${s.descripcion || ''}</td>
-      <td>$${s.precio}</td>
+      <td>${s.precio}</td>
       <td>
-        ${puedeEditar ? `<button onclick="editar('${s.id}')">Editar</button>` : ''}
-        ${puedeEditar ? `<button onclick="eliminar('${s.id}')">Eliminar</button>` : ''}
+        ${puedeEditar ? `<button onclick="editar('${s._id}')">Editar</button>` : ''}
+        ${puedeEditar ? `<button onclick="eliminar('${s._id}')">Eliminar</button>` : ''}
       </td>
     `
     tbody.appendChild(tr)
