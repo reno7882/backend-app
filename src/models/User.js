@@ -50,30 +50,34 @@
 
 // División de código fase 5 agreagar super admin -----------------------------
 
-const mongoose = require('mongoose')
 
-const userSchema = new mongoose.Schema({
+const { DataTypes } = require('sequelize')
+const { sequelize } = require('../config/db')
+
+const User = sequelize.define('User', {
   username: {
-    type: String,
-    required: true,
+    type: DataTypes.STRING,
+    allowNull: false,
     unique: true
   },
   email: {
-    type: String,
-    required: true,
+    type: DataTypes.STRING,
+    allowNull: false,
     unique: true,
-    lowercase: true,
-    trim: true
+    validate: {
+      isEmail: true
+    }
   },
   password: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false
   },
   role: {
-    type: String,
-    enum: ['admin', 'cliente', 'superadmin'], // Agregamos superadmin
-    default: 'cliente'
+    type: DataTypes.ENUM('admin', 'cliente', 'superadmin'),
+    defaultValue: 'cliente'
   }
-}, { timestamps: true })
+}, {
+  timestamps: true
+})
 
-module.exports = mongoose.model('User', userSchema)
+module.exports = User

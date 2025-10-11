@@ -1,3 +1,26 @@
+async function cargarServicios() {
+  try {
+    const res = await fetch('/api/services')
+    const servicios = await res.json()
+
+    const tbody = document.getElementById('tabla-servicios')
+    tbody.innerHTML = ''
+
+    servicios.forEach(s => {
+      const tr = document.createElement('tr')
+      tr.innerHTML = `
+      <td>${s.nombre}</td>
+      <td>${s.descripcion || ''}</td>
+      <td>${s.precio}</td>
+      `
+      tbody.appendChild(tr)
+    })
+  } catch (error) {
+    console.error('Error cargando servicios:', error)
+  }
+}
+
+cargarServicios()
 const API_URL = '/api/services'
 
 function getToken() {

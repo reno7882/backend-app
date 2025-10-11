@@ -212,24 +212,24 @@ app.use(cors())
 app.use(helmet())
 app.use(limiter) // Anti-DDoS
 app.use(xss()) // 🛡️ Reemplazo de xss-clean
-app.use((req, res, next) => {
-  const sanitize = require('express-mongo-sanitize').sanitize
-  if (req.body) sanitize(req.body)
-  next()
-})
+
 
 app.use(express.static(path.join(__dirname, '../public')))
+
+
+// Inicializar Sequelize y sincronizar modelos
+const { connectDB, sequelize } = require('./config/db')
+connectDB()
+sequelize.sync()
 
 // Rutas
 const authRoutes = require('./routes/auth.routes')
 const userRoutes = require('./routes/user.routes')
 const serviceRoutes = require('./routes/service.routes')
 const adminRoutes = require('./routes/admin.routes')
-
 const pagesRoutes = require('./routes/pages.routes')
 
 app.use('/', pagesRoutes)
-
 app.use('/api/auth', authRoutes)
 app.use('/api/user', userRoutes)
 app.use('/api/services', serviceRoutes)

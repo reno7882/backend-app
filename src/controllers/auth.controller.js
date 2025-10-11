@@ -128,7 +128,7 @@ exports.register = async (req, res) => {
     }
 
     // ¿Ya existe ese email?
-    const existeUsuario = await User.findOne({ email })
+    const existeUsuario = await User.findOne({ where: { email } })
     if (existeUsuario) {
       return res.status(400).json({ message: 'Ese email ya está registrado' })
     }
@@ -138,8 +138,7 @@ exports.register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt)
 
     // Crear usuario
-    const nuevoUsuario = new User({ username, email, password: hashedPassword })
-    await nuevoUsuario.save()
+  await User.create({ username, email, password: hashedPassword })
 
     res.status(201).json({ message: 'Usuario registrado con éxito' })
   } catch (error) {
@@ -158,7 +157,7 @@ exports.login = async (req, res) => {
     }
 
     // Buscar usuario
-    const user = await User.findOne({ email })
+    const user = await User.findOne({ where: { email } })
     if (!user) {
       return res.status(400).json({ message: 'Usuario o contraseña incorrectos' })
     }
@@ -172,7 +171,7 @@ exports.login = async (req, res) => {
     // Generar token JWT
     const token = jwt.sign(
       {
-        userId: user._id,
+        userId: user.id,
         email: user.email,
         role: user.role // Incluimos el rol del usuario en el token
       },

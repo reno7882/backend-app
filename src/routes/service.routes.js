@@ -61,7 +61,6 @@ const {
   validateCreateService,
   validateUpdateService
 } = require('../middlewares/validators/service.validator')
-const handleValidation = require('../middlewares/handle.Validation')
 
 // Crear servicio (solo admin o superadmin)
 router.post(
@@ -73,7 +72,7 @@ router.post(
 )
 
 // Obtener todos
-router.get('/', authenticateToken, serviceController.getAllServices)
+router.get('/', serviceController.getAllServices)
 
 // Obtener uno por ID
 router.get('/:id', authenticateToken, serviceController.getServiceById)
@@ -84,7 +83,6 @@ router.put(
   authenticateToken,
   authorizeRoles('admin', 'superadmin'),
   validateUpdateService,
-  handleValidation,
   serviceController.updateService
 )
 

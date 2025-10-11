@@ -1,25 +1,28 @@
 // scripts/createSuperAdmin.js
 require('dotenv').config()
-const mongoose = require('mongoose')
 const bcrypt = require('bcrypt')
+const { connectDB, sequelize } = require('../src/config/db')
 const User = require('../src/models/User')
 
-mongoose.connect(process.env.MONGODB_URI).then(async () => {
-  const exists = await User.findOne({ email: 'admin@ejemplo.com' })
+async function main () {
+  await connectDB()
+  await sequelize.sync()
+
+  const exists = await User.findOne({ where: { email: 'admin@ejemplo.com' } })
   if (exists) {
     console.log('❌ Ya existe un admin con ese correo')
     process.exit()
   }
 
   const hashedPassword = await bcrypt.hash('admin123', 10)
-  const admin = new User({
+  await User.create({
     username: 'superadmin',
     email: 'admin@ejemplo.com',
     password: hashedPassword,
     role: 'superadmin'
   })
-
-  await admin.save()
   console.log('✅ Superadmin creado con éxito')
   process.exit()
-})
+}
+
+main()

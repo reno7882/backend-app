@@ -17,24 +17,32 @@
 
 // división de código fase 7 --------------------
 
-const mongoose = require('mongoose')
 
-const serviceSchema = new mongoose.Schema({
+const { DataTypes } = require('sequelize')
+const { sequelize } = require('../config/db')
+
+const Service = sequelize.define('Service', {
   nombre: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false
   },
   descripcion: {
-    type: String
+    type: DataTypes.STRING
   },
   precio: {
-    type: Number,
-    required: true
+    type: DataTypes.FLOAT,
+    allowNull: false
   },
   creadoPor: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User'
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Users',
+      key: 'id'
+    }
   }
-}, { timestamps: true })
+}, {
+  timestamps: true
+})
 
-module.exports = mongoose.model('Service', serviceSchema)
+module.exports = Service
