@@ -1,40 +1,42 @@
 // src/models/Service.js
-// const mongoose = require('mongoose')
+const { DataTypes } = require('sequelize')
+const { sequelize } = require('../config/db')
 
-// const serviceSchema = new mongoose.Schema({
-//   title: {
-//     type: String,
-//     required: true
-//   },
-//   description: String,
-//   createdBy: {
-//     type: mongoose.Schema.Types.ObjectId,
-//     ref: 'User'
-//   }
-// }, { timestamps: true })
-
-// module.exports = mongoose.model('Service', serviceSchema)
-
-// división de código fase 7 --------------------
-
-const mongoose = require('mongoose')
-
-const serviceSchema = new mongoose.Schema({
+const Service = sequelize.define('Service', {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
+  },
   nombre: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
+    validate: {
+      notEmpty: true
+    }
   },
   descripcion: {
-    type: String
+    type: DataTypes.TEXT,
+    allowNull: true
   },
   precio: {
-    type: Number,
-    required: true
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: false,
+    validate: {
+      min: 0
+    }
   },
   creadoPor: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User'
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'users',
+      key: 'id'
+    }
   }
-}, { timestamps: true })
+}, {
+  tableName: 'services',
+  timestamps: true
+})
 
-module.exports = mongoose.model('Service', serviceSchema)
+module.exports = Service
