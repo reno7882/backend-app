@@ -1,79 +1,55 @@
-// const mongoose = require('mongoose')
+// src/models/User.js
+const { DataTypes } = require('sequelize')
+const { sequelize } = require('../config/db')
 
-// const userSchema = new mongoose.Schema({
-//   email: {
-//     type: String,
-//     required: true,
-//     unique: true,
-//     lowercase: true,
-//     trim: true
-//   },
-//   password: {
-//     type: String,
-//     required: true
-//   }
-// }, {
-//   timestamps: true // Crea campos createdAt y updatedAt automáticamente
-// })
-
-// module.exports = mongoose.model('User', userSchema)
-
-// División de código fase 5 -----------------------------
-
-// const mongoose = require('mongoose')
-
-// const userSchema = new mongoose.Schema({
-//   username: {
-//     type: String,
-//     required: true,
-//     unique: true
-//   },
-//   email: {
-//     type: String,
-//     required: true,
-//     unique: true,
-//     lowercase: true,
-//     trim: true
-//   },
-//   password: {
-//     type: String,
-//     required: true
-//   },
-//   role: {
-//     type: String,
-//     enum: ['admin', 'cliente'],
-//     default: 'cliente'
-//   }
-// }, { timestamps: true })
-
-// module.exports = mongoose.model('User', userSchema)
-
-// División de código fase 5 agreagar super admin -----------------------------
-
-const mongoose = require('mongoose')
-
-const userSchema = new mongoose.Schema({
+const User = sequelize.define('User', {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
+  },
   username: {
-    type: String,
-    required: true,
-    unique: true
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+    validate: {
+      notEmpty: true
+    }
   },
   email: {
-    type: String,
-    required: true,
+    type: DataTypes.STRING,
+    allowNull: false,
     unique: true,
-    lowercase: true,
-    trim: true
+    validate: {
+      isEmail: true,
+      notEmpty: true
+    }
   },
   password: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
+    validate: {
+      notEmpty: true
+    }
   },
   role: {
-    type: String,
-    enum: ['admin', 'cliente', 'superadmin'], // Agregamos superadmin
-    default: 'cliente'
+    type: DataTypes.ENUM('admin', 'cliente', 'superadmin'),
+    defaultValue: 'cliente',
+    allowNull: false
   }
-}, { timestamps: true })
+}, {
+  tableName: 'users',
+  timestamps: true, // Crea campos createdAt y updatedAt automáticamente
+  indexes: [
+    {
+      unique: true,
+      fields: ['email']
+    },
+    {
+      unique: true,
+      fields: ['username']
+    }
+  ]
+})
 
-module.exports = mongoose.model('User', userSchema)
+module.exports = User

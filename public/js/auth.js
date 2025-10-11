@@ -16,7 +16,9 @@ async function login(event) {
 
   if (response.ok) {
     localStorage.setItem('token', data.token)
-    localStorage.setItem('user', JSON.stringify(data.user)) // ⬅️ Guardamos el usuario y su rol
+    localStorage.setItem('user', JSON.stringify(data.user))
+    localStorage.setItem('userId', data.user.id) // Guardar ID del usuario
+    localStorage.setItem('userRole', data.user.role) // Guardar rol del usuario
     location.href = 'dashboard.html'
   } else {
     alert(data.message || 'Login incorrecto')

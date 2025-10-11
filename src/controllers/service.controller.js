@@ -174,7 +174,7 @@
 // division entre fases de desarrollo fase 9 OWNER SHIP CONTROL --------------------
 
 const { validationResult } = require('express-validator')
-const Service = require('../models/Service')
+const { Service, User } = require('../models')
 
 exports.createService = async (req, res) => {
   const errors = validationResult(req)
@@ -183,12 +183,11 @@ exports.createService = async (req, res) => {
   }
 
   try {
-    const service = new Service({
+    const service = await Service.create({
       ...req.body,
       creadoPor: req.user.userId
     })
-    const saved = await service.save()
-    res.status(201).json(saved)
+    res.status(201).json(service)
   } catch (err) {
     res.status(500).json({ message: 'Error al crear el servicio' })
   }
@@ -196,7 +195,13 @@ exports.createService = async (req, res) => {
 
 exports.getAllServices = async (req, res) => {
   try {
-    const services = await Service.find().populate('creadoPor', 'email role')
+    const services = await Service.findAll({
+      include: [{
+        model: User,
+        as: 'creator',
+        attributes: ['id', 'email', 'role', 'username']
+      }]
+    })
     res.json(services)
   } catch (err) {
     res.status(500).json({ message: 'Error al obtener servicios' })
@@ -205,7 +210,13 @@ exports.getAllServices = async (req, res) => {
 
 exports.getServiceById = async (req, res) => {
   try {
-    const service = await Service.findById(req.params.id)
+    const service = await Service.findByPk(req.params.id, {
+      include: [{
+        model: User,
+        as: 'creator',
+        attributes: ['id', 'email', 'role', 'username']
+      }]
+    })
     service
       ? res.json(service)
       : res.status(404).json({ message: 'Servicio no encontrado' })
@@ -221,17 +232,17 @@ exports.updateService = async (req, res) => {
   }
 
   try {
-    const service = await Service.findById(req.params.id)
+    const service = await Service.findByPk(req.params.id)
     if (!service) {
       return res.status(404).json({ message: 'Servicio no encontrado' })
     }
 
     // 🛡️ Ownership check
-    if (service.creadoPor.toString() !== req.user.userId && req.user.role !== 'superadmin') {
+    if (service.creadoPor !== parseInt(req.user.userId) && req.user.role !== 'superadmin') {
       return res.status(403).json({ message: 'No tienes permiso para modificar este servicio' })
     }
 
-    const updated = await Service.findByIdAndUpdate(req.params.id, req.body, { new: true })
+    const updated = await service.update(req.body)
     res.json(updated)
   } catch (err) {
     res.status(500).json({ message: 'Error al actualizar' })
@@ -240,21 +251,20 @@ exports.updateService = async (req, res) => {
 
 exports.deleteService = async (req, res) => {
   try {
-    const service = await Service.findById(req.params.id)
+    const service = await Service.findByPk(req.params.id)
     if (!service) {
       return res.status(404).json({ message: 'Servicio no encontrado' })
     }
 
     // 🛡️ Ownership check seguro
-    const creadoPorId = service.creadoPor ? service.creadoPor.toString() : null
-    if (creadoPorId !== req.user.userId && req.user.role !== 'superadmin') {
+    if (service.creadoPor !== parseInt(req.user.userId) && req.user.role !== 'superadmin') {
       return res.status(403).json({ message: 'No tienes permiso para eliminar este servicio' })
     }
 
-    await service.deleteOne()
+    await service.destroy()
     res.json({ message: 'Servicio eliminado' })
   } catch (err) {
-    console.error('Error en deleteService:', err) // para que puedas ver el error en consola
+    console.error('Error en deleteService:', err)
     res.status(500).json({ message: 'Error al eliminar' })
   }
 }
