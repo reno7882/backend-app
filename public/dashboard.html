@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - Administración de Servicios</title>
+
+    <style>
+        /* Oculta el body hasta validar */
+        body {
+            display: none;
+        }
+
+        body.visible {
+            display: block;
+        }
+    </style>
+
+    <script>
+        // Validar token y rol antes de mostrar contenido
+        (function () {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                const userRole = payload.role;
+                if (!['admin', 'superadmin'].includes(userRole)) {
+                    alert('Acceso denegado');
+                    window.location.href = 'index.html';
+                    return;
+                }
+                // Si llegó aquí, todo bien, mostrar el body
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.body.classList.add('visible');
+                });
+            } catch (e) {
+                console.error('Token inválido:', e);
+                window.location.href = 'index.html';
+            }
+        })();
+    </script>
+</head>
+
+<body>
+    <h1>Panel de administración de servicios</h1>
+    <button id="logoutBtn">Cerrar sesión</button>
+
+    <table border="1" width="100%">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Precio</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-servicios"></tbody>
+    </table>
+
+    <button id="btnNuevoServicio">Crear nuevo servicio</button>
+
+    <script src="js/servicios.js"></script>
+
+    <script>
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        });
+
+        document.getElementById('btnNuevoServicio').addEventListener('click', () => {
+            window.location.href = 'crear-servicio.html';
+        });
+    </script>
+</body>
+
+</html>

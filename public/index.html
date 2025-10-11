@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Servicios Públicos</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 18px;
+            text-align: left;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Servicios Públicos</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Precio</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-servicios">
+            <!-- Aquí se agregarán los servicios -->
+        </tbody>
+    </table>
+
+    <script>
+        async function cargarServicios() {
+            try {
+                const res = await fetch('/api/services') // Asegúrate que esta ruta devuelve los servicios públicos
+                const servicios = await res.json()
+
+                const tbody = document.getElementById('tabla-servicios')
+                tbody.innerHTML = ''
+
+                servicios.forEach(s => {
+                    const tr = document.createElement('tr')
+                    tr.innerHTML = `
+            <td>${s.nombre}</td>
+            <td>${s.descripcion || ''}</td>
+            <td>${s.precio}</td>
+          `
+                    tbody.appendChild(tr)
+                })
+            } catch (error) {
+                console.error('Error cargando servicios:', error)
+            }
+        }
+
+        cargarServicios()
+    </script>
+</body>
+
+</html>

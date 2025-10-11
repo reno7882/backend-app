@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Nuevo Servicio</title>
+</head>
+
+<body>
+    <h1>Crear Servicio</h1>
+    <form onsubmit="crearServicio(event)">
+        <input type="text" id="nombre" placeholder="Nombre" required><br><br>
+        <textarea id="descripcion" placeholder="Descripción"></textarea><br><br>
+        <input type="number" id="precio" placeholder="Precio" required><br><br>
+        <button type="submit">Guardar</button>
+    </form>
+
+    <script src="./js/servicios.js"></script>
+    <script>
+        async function crearServicio(event) {
+            event.preventDefault();
+            const nuevo = {
+                nombre: document.getElementById('nombre').value,
+                descripcion: document.getElementById('descripcion').value,
+                precio: parseFloat(document.getElementById('precio').value)
+            };
+
+            const res = await fetch('/api/services', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${getToken()}`
+                },
+                body: JSON.stringify(nuevo)
+            });
+
+            if (res.ok) {
+                alert('Servicio creado');
+                location.href = 'dashboard.html';
+            } else {
+                const error = await res.json();
+                alert(error.message || 'Error al crear');
+            }
+        }
+    </script>
+</body>
+
+</html>

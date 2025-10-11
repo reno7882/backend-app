@@ -197,6 +197,8 @@ const rateLimit = require('express-rate-limit')
 // const mongoSanitize = require('express-mongo-sanitize')
 const { xss } = require('express-xss-sanitizer') // ✅ reemplazo moderno
 
+const path = require('path')
+
 // 🧱 Middlewares de seguridad
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
@@ -216,11 +218,17 @@ app.use((req, res, next) => {
   next()
 })
 
+app.use(express.static(path.join(__dirname, '../public')))
+
 // Rutas
 const authRoutes = require('./routes/auth.routes')
 const userRoutes = require('./routes/user.routes')
 const serviceRoutes = require('./routes/service.routes')
 const adminRoutes = require('./routes/admin.routes')
+
+const pagesRoutes = require('./routes/pages.routes')
+
+app.use('/', pagesRoutes)
 
 app.use('/api/auth', authRoutes)
 app.use('/api/user', userRoutes)

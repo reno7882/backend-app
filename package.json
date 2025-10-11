@@ -33,6 +33,10 @@
     "supertest": "^7.1.1"
   },
   "eslintConfig": {
-    "extends": "standard"
+    "extends": "standard",
+    "env": {
+      "browser": true,
+      "es2021": true
+    }
   }
 }
