@@ -254,4 +254,14 @@ app.get('/', (req, res) => {
   res.send('API funcionando correctamente ✅')
 })
 
+// Endpoint de salud para Docker healthcheck
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    database: sequelize ? 'connected' : 'disconnected'
+  })
+})
+
 module.exports = app

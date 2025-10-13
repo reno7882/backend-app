@@ -1,0 +1,45 @@
+# Dependencias
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Archivos de entorno (sensibles)
+.env
+.env.*
+!.env.docker
+
+# Archivos de testing y coverage
+coverage
+*.lcov
+test-results
+
+# Archivos temporales y logs
+*.log
+logs
+*.tgz
+*.tar.gz
+
+# Archivos de desarrollo
+.git
+.gitignore
+README.md
+.eslintrc*
+.prettierrc*
+
+# Archivos específicos de VS Code
+.vscode
+
+# Scripts de desarrollo
+check-db-structure.js
+test-create-service.js
+create-sample-data.js
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Datos de base de datos locales
+data/
+*.sql
+*.db
