@@ -2,6 +2,12 @@
 // public/js/auth.js
 console.log('🔧 Script auth.js cargado al inicio');
 
+// Configuración de microservicios - Comunicación directa
+const API_CONFIG = {
+  auth: 'http://localhost:4000',
+  services: 'http://localhost:5000'
+};
+
 async function login (event) {
   console.log('📝 Función login ejecutada');
   event.preventDefault()
@@ -11,7 +17,8 @@ async function login (event) {
 
   console.log('📤 Enviando petición de login para:', email);
 
-  const response = await fetch('/api/auth/login', {
+  // Usar el microservicio de autenticación directamente
+  const response = await fetch(`${API_CONFIG.auth}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password })

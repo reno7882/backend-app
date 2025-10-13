@@ -3,6 +3,12 @@ document.addEventListener('DOMContentLoaded', () => {
   form.addEventListener('submit', registrarCliente)
 })
 
+// Configuración de microservicios - Comunicación directa
+const API_CONFIG = {
+  auth: 'http://localhost:4000',
+  services: 'http://localhost:5000'
+}
+
 async function registrarCliente (event) {
   event.preventDefault()
 
@@ -11,9 +17,11 @@ async function registrarCliente (event) {
   const password = document.getElementById('password').value
 
   try {
-    const response = await fetch('/api/auth/register', {
+    // Usar el microservicio de autenticación
+    const response = await fetch(`${API_CONFIG.auth}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      // Cambiar 'nombre' por 'username' para coincidir con el esquema de la DB
       body: JSON.stringify({ username, email, password })
     })
 

@@ -1,6 +1,12 @@
-const API_URL = '/api/services'
+// Configuración de microservicios - Comunicación directa
+const API_CONFIG = {
+  auth: 'http://localhost:4000',
+  services: 'http://localhost:5000'
+}
 
-function getToken() {
+const API_URL = `${API_CONFIG.services}/services`
+
+function getToken () {
   return localStorage.getItem('token')
 }
 
@@ -8,8 +14,8 @@ document.getElementById('formCrearServicio').addEventListener('submit', async e 
   e.preventDefault()
 
   const nombre = document.getElementById('nombre').value.trim()
-  const descripcion = document.getElementById('descripcion').value.trim()
-  const precio = parseFloat(document.getElementById('precio').value)
+  const description = document.getElementById('descripcion').value.trim() // Cambiar variable a 'description'
+  const price = parseFloat(document.getElementById('precio').value) // Cambiar variable a 'price'
 
   try {
     const res = await fetch(API_URL, {
@@ -18,7 +24,7 @@ document.getElementById('formCrearServicio').addEventListener('submit', async e 
         'Content-Type': 'application/json',
         Authorization: `Bearer ${getToken()}`
       },
-      body: JSON.stringify({ nombre, descripcion, precio })
+      body: JSON.stringify({ nombre, description, price }) // Usar nuevos nombres
     })
 
     if (res.ok) {

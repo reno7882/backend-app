@@ -1,4 +1,10 @@
-const API_URL = '/api/services'
+// Configuración de microservicios - Comunicación directa
+const API_CONFIG = {
+  auth: 'http://localhost:4000',
+  services: 'http://localhost:5000'
+}
+
+const API_URL = `${API_CONFIG.services}/services`
 
 function getToken () {
   return localStorage.getItem('token')
@@ -8,7 +14,7 @@ async function cargarServicios () {
   try {
     // En el HOME PÚBLICO siempre mostrar todos los servicios
     // Solo el dashboard debe filtrar por usuario
-    const apiUrl = '/api/services/public' // SIEMPRE vista pública en el home
+    const apiUrl = `${API_CONFIG.services}/services/public` // SIEMPRE vista pública en el home
     const headers = {}
 
     console.log('🌐 Cargando todos los servicios públicos')
@@ -27,7 +33,7 @@ async function cargarServicios () {
       tr.innerHTML = `
         <td>${s.nombre}</td>
         <td>${s.description || ''}</td>
-        <td>$${s.price}</td>
+        <td>$${s.price || '0.00'}</td>
       `
 
       tbody.appendChild(tr)

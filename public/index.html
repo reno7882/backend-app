@@ -70,6 +70,9 @@
     <script>
         // Verificar si hay usuario logueado y mostrar opciones
         document.addEventListener('DOMContentLoaded', function () {
+            // Cargar servicios públicos automáticamente
+            cargarServicios();
+
             const token = localStorage.getItem('token');
             const userActions = document.getElementById('user-actions');
             const guestActions = document.getElementById('guest-actions');
