@@ -71,8 +71,11 @@ router.post(
   serviceController.createService
 )
 
-// Obtener todos
-router.get('/', serviceController.getAllServices)
+// Obtener todos (vista pública - sin autenticación)
+router.get('/public', serviceController.getAllServicesPublic)
+
+// Obtener todos (dashboard - con autenticación y filtrado por rol)
+router.get('/', authenticateToken, serviceController.getAllServices)
 
 // Obtener uno por ID
 router.get('/:id', authenticateToken, serviceController.getServiceById)

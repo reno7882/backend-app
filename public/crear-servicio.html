@@ -20,11 +20,18 @@
         <input type="number" id="precio" step="0.01" required /><br /><br />
 
         <button type="submit">Crear</button>
+        <button type="button" id="btnCancelar">Cancelar</button>
     </form>
 
-    <button onclick="location.href='dashboard.html'">Cancelar</button>
-
     <script src="js/crear-servicio.js"></script>
+
+    <script>
+        // Funcionalidad del botón cancelar
+        document.getElementById('btnCancelar').addEventListener('click', function () {
+            console.log('Botón cancelar presionado'); // Para depuración
+            window.location.href = 'dashboard.html';
+        });
+    </script>
 </body>
 
 </html>

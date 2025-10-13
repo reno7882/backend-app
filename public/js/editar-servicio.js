@@ -1,15 +1,15 @@
 const API_URL = '/api/services'
 
-function getToken() {
+function getToken () {
   return localStorage.getItem('token')
 }
 
-function getIdFromUrl() {
+function getIdFromUrl () {
   const params = new URLSearchParams(window.location.search)
   return params.get('id')
 }
 
-async function cargarServicio() {
+async function cargarServicio () {
   const id = getIdFromUrl()
   if (!id) {
     alert('ID de servicio no proporcionado')
@@ -24,8 +24,8 @@ async function cargarServicio() {
     if (res.ok) {
       const service = await res.json()
       document.getElementById('nombre').value = service.nombre
-      document.getElementById('descripcion').value = service.descripcion || ''
-      document.getElementById('precio').value = service.precio
+      document.getElementById('descripcion').value = service.description || ''
+      document.getElementById('precio').value = service.price
     } else {
       alert('No se encontró el servicio')
       window.location.href = 'dashboard.html'

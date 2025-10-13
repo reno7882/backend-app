@@ -46,7 +46,7 @@ const authorizeRoles = require('../middlewares/role.middleware')
 
 // POST /api/admin/create-admin
 
-router.post('/create-admin', authenticateToken, authorizeRoles('admin', 'superadmin'), async (req, res) => {
+router.post('/create-admin', authenticateToken, authorizeRoles('superadmin'), async (req, res) => {
   try {
     const { username, email, password } = req.body
 

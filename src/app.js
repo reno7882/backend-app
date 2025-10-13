@@ -202,25 +202,40 @@ const path = require('path')
 // 🧱 Middlewares de seguridad
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 100,
+  max: 1000, // Aumentado temporalmente para desarrollo
   message: 'Demasiadas solicitudes desde esta IP. Intenta más tarde.'
 })
 
 // Aplica middlewares globales
 app.use(express.json())
 app.use(cors())
-app.use(helmet())
+// 🧱 Middlewares de seguridad
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        'script-src': ["'self'", "'unsafe-inline'"],
+        'script-src-attr': ["'unsafe-inline'"] // Permitir onclick en HTML
+      }
+    }
+  })
+)
 app.use(limiter) // Anti-DDoS
 app.use(xss()) // 🛡️ Reemplazo de xss-clean
 
-
 app.use(express.static(path.join(__dirname, '../public')))
-
 
 // Inicializar Sequelize y sincronizar modelos
 const { connectDB, sequelize } = require('./config/db')
-connectDB()
-sequelize.sync()
+
+// Solo conectar y sincronizar si no estamos en entorno de test
+if (process.env.NODE_ENV !== 'test') {
+  connectDB()
+  if (sequelize) {
+    sequelize.sync()
+  }
+}
 
 // Rutas
 const authRoutes = require('./routes/auth.routes')

@@ -1,18 +1,35 @@
-async function cargarServicios() {
+const API_URL = '/api/services'
+
+function getToken () {
+  return localStorage.getItem('token')
+}
+
+async function cargarServicios () {
   try {
-    const res = await fetch('/api/services')
+    // En el HOME PÚBLICO siempre mostrar todos los servicios
+    // Solo el dashboard debe filtrar por usuario
+    const apiUrl = '/api/services/public' // SIEMPRE vista pública en el home
+    const headers = {}
+
+    console.log('🌐 Cargando todos los servicios públicos')
+
+    const res = await fetch(apiUrl, { headers })
     const servicios = await res.json()
 
     const tbody = document.getElementById('tabla-servicios')
     tbody.innerHTML = ''
 
     servicios.forEach(s => {
+      console.log('🔍 Servicio:', s) // Para depurar la estructura
       const tr = document.createElement('tr')
+
+      // HOME PÚBLICO: Solo mostrar información, sin botones de acción
       tr.innerHTML = `
-      <td>${s.nombre}</td>
-      <td>${s.descripcion || ''}</td>
-      <td>${s.precio}</td>
+        <td>${s.nombre}</td>
+        <td>${s.description || ''}</td>
+        <td>$${s.price}</td>
       `
+
       tbody.appendChild(tr)
     })
   } catch (error) {
@@ -20,62 +37,31 @@ async function cargarServicios() {
   }
 }
 
-cargarServicios()
-const API_URL = '/api/services'
-
-function getToken() {
-  return localStorage.getItem('token')
-}
-
-async function cargarServicios() {
-  const res = await fetch(API_URL, {
-    headers: { Authorization: `Bearer ${getToken()}` }
-  })
-  const servicios = await res.json()
-
-  const tbody = document.getElementById('tabla-servicios')
-  tbody.innerHTML = ''
-
-  const currentUserId = localStorage.getItem('userId')
-  const currentUserRole = localStorage.getItem('userRole')
-
-  servicios.forEach(s => {
-    const creadorId = s.creadoPor?._id || s.creadoPor
-
-    const puedeEditar = currentUserRole === 'superadmin' || creadorId === currentUserId
-
-    const tr = document.createElement('tr')
-    tr.innerHTML = `
-      <td>${s.nombre}</td>
-      <td>${s.descripcion || ''}</td>
-      <td>${s.precio}</td>
-      <td>
-        ${puedeEditar ? `<button onclick="editar('${s._id}')">Editar</button>` : ''}
-        ${puedeEditar ? `<button onclick="eliminar('${s._id}')">Eliminar</button>` : ''}
-      </td>
-    `
-    tbody.appendChild(tr)
-  })
-}
-
-function editar(id) {
+function editar (id) { // eslint-disable-line no-unused-vars
+  console.log('🔧 Editando servicio ID:', id)
   location.href = `editar-servicio.html?id=${id}`
 }
 
-async function eliminar(id) {
+async function eliminar (id) { // eslint-disable-line no-unused-vars
+  console.log('🗑️ Eliminando servicio ID:', id)
   if (!confirm('¿Seguro que deseas eliminar este servicio?')) return
 
-  const res = await fetch(`${API_URL}/${id}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${getToken()}` }
-  })
+  try {
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${getToken()}` }
+    })
 
-  if (res.ok) {
-    alert('Servicio eliminado')
-    cargarServicios()
-  } else {
-    const error = await res.json()
-    alert(error.message || 'Error al eliminar')
+    if (res.ok) {
+      alert('Servicio eliminado')
+      cargarServicios()
+    } else {
+      const error = await res.json()
+      alert(error.message || 'Error al eliminar')
+    }
+  } catch (error) {
+    console.error('Error al eliminar servicio:', error)
+    alert('Error de conexión al eliminar el servicio')
   }
 }
 

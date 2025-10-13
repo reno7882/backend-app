@@ -50,7 +50,6 @@
 
 // División de código fase 5 agreagar super admin -----------------------------
 
-
 const { DataTypes } = require('sequelize')
 const { sequelize } = require('../config/db')
 
@@ -77,7 +76,8 @@ const User = sequelize.define('User', {
     defaultValue: 'cliente'
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  tableName: 'users'
 })
 
 module.exports = User

@@ -35,7 +35,23 @@
 </head>
 
 <body>
-    <h1>Servicios Públicos</h1>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Servicios Públicos</h1>
+
+        <!-- Botones para usuarios NO logueados -->
+        <div id="guest-actions">
+            <button id="loginBtn">Iniciar sesión</button>
+            <button id="registerBtn" style="margin-left: 10px;">Registrarse</button>
+        </div>
+
+        <!-- Botones para usuarios logueados -->
+        <div id="user-actions" style="display: none;">
+            <span id="user-info" style="margin-right: 10px;"></span>
+            <button id="dashboardBtn" style="margin-left: 10px;">Ir al Dashboard</button>
+            <button id="logoutBtn">Cerrar sesión</button>
+        </div>
+    </div>
+
     <table>
         <thead>
             <tr>
@@ -50,6 +66,73 @@
     </table>
 
     <script src="js/servicios.js"></script>
+
+    <script>
+        // Verificar si hay usuario logueado y mostrar opciones
+        document.addEventListener('DOMContentLoaded', function () {
+            const token = localStorage.getItem('token');
+            const userActions = document.getElementById('user-actions');
+            const guestActions = document.getElementById('guest-actions');
+            const userInfo = document.getElementById('user-info');
+
+            if (token) {
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    const userRole = payload.role;
+                    const userEmail = payload.email;
+
+                    // Mostrar información del usuario y ocultar botones de invitado
+                    userInfo.innerHTML = `
+                        <strong>Conectado como:</strong> ${userEmail} 
+                        <span style="background: ${userRole === 'superadmin' ? '#ff6b6b' : '#4ecdc4'}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+                            ${userRole.toUpperCase()}
+                        </span>
+                    `;
+                    userActions.style.display = 'block';
+                    guestActions.style.display = 'none';
+
+                    // Solo mostrar botón dashboard para admin/superadmin
+                    const dashboardBtn = document.getElementById('dashboardBtn');
+                    if (userRole === 'admin' || userRole === 'superadmin') {
+                        dashboardBtn.style.display = 'inline-block';
+                    } else {
+                        dashboardBtn.style.display = 'none';
+                    }
+                } catch (e) {
+                    console.error('Token inválido:', e);
+                    localStorage.clear();
+                    // Mostrar botones de invitado si el token es inválido
+                    userActions.style.display = 'none';
+                    guestActions.style.display = 'block';
+                }
+            } else {
+                // No hay token, mostrar botones de invitado
+                userActions.style.display = 'none';
+                guestActions.style.display = 'block';
+            }
+
+            // Funcionalidad logout
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                localStorage.clear();
+                location.reload(); // Recargar para mostrar botones de invitado
+            });
+
+            // Ir al dashboard
+            document.getElementById('dashboardBtn').addEventListener('click', () => {
+                window.location.href = 'dashboard.html';
+            });
+
+            // Ir a login
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                window.location.href = 'login.html';
+            });
+
+            // Ir a registro
+            document.getElementById('registerBtn').addEventListener('click', () => {
+                window.location.href = 'registro.html';
+            });
+        });
+    </script>
 </body>
 
 </html>

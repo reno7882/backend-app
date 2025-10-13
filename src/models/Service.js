@@ -17,7 +17,6 @@
 
 // división de código fase 7 --------------------
 
-
 const { DataTypes } = require('sequelize')
 const { sequelize } = require('../config/db')
 
@@ -26,23 +25,30 @@ const Service = sequelize.define('Service', {
     type: DataTypes.STRING,
     allowNull: false
   },
-  descripcion: {
-    type: DataTypes.STRING
+  description: {
+    type: DataTypes.TEXT,
+    allowNull: true
   },
-  precio: {
-    type: DataTypes.FLOAT,
+  price: {
+    type: DataTypes.DECIMAL(10, 2),
     allowNull: false
   },
-  creadoPor: {
+  userId: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'Users',
+      model: 'users',
       key: 'id'
     }
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  tableName: 'services'
 })
+
+// Configurar asociaciones
+const User = require('./User')
+User.hasMany(Service, { foreignKey: 'userId', as: 'services' })
+Service.belongsTo(User, { foreignKey: 'userId', as: 'creator' })
 
 module.exports = Service

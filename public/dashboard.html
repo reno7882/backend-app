@@ -47,8 +47,18 @@
 </head>
 
 <body>
-    <h1>Panel de administración de servicios</h1>
-    <button id="logoutBtn">Cerrar sesión</button>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <h1>Panel de administración de servicios</h1>
+            <div id="user-info" style="color: #666; font-size: 14px; margin-top: 5px;">
+                Cargando información del usuario...
+            </div>
+        </div>
+        <div>
+            <button id="btnIrInicio" style="margin-right: 10px;">Ir al inicio</button>
+            <button id="logoutBtn">Cerrar sesión</button>
+        </div>
+    </div>
 
     <table border="1" width="100%">
         <thead>
@@ -63,10 +73,42 @@
     </table>
 
     <button id="btnNuevoServicio">Crear nuevo servicio</button>
+    <button id="btnCrearAdmin" style="display: none; margin-left: 10px;">Crear Administrador</button>
 
-    <script src="js/servicios.js"></script>
+    <script src="js/dashboard-servicios.js"></script>
 
     <script>
+        // Verificar si es superadmin para mostrar botón crear admin
+        const token = localStorage.getItem('token');
+        if (token) {
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                const userRole = payload.role;
+                const userEmail = payload.email;
+
+                // Mostrar información del usuario
+                const userInfo = document.getElementById('user-info');
+                const now = new Date();
+                const hora = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+                const fecha = now.toLocaleDateString('es-ES');
+
+                userInfo.innerHTML = `
+                    <strong>Conectado como:</strong> ${userEmail} 
+                    <span style="background: ${userRole === 'superadmin' ? '#ff6b6b' : '#4ecdc4'}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+                        ${userRole.toUpperCase()}
+                    </span><br>
+                    <strong>Fecha:</strong> ${fecha} - <strong>Hora:</strong> ${hora}
+                `;
+
+                if (userRole === 'superadmin') {
+                    document.getElementById('btnCrearAdmin').style.display = 'inline-block';
+                }
+            } catch (e) {
+                console.error('Error al verificar rol:', e);
+                document.getElementById('user-info').innerHTML = '<strong>Error:</strong> No se pudo cargar la información del usuario';
+            }
+        }
+
         document.getElementById('logoutBtn').addEventListener('click', () => {
             localStorage.clear();
             window.location.href = 'index.html';
@@ -74,6 +116,14 @@
 
         document.getElementById('btnNuevoServicio').addEventListener('click', () => {
             window.location.href = 'crear-servicio.html';
+        });
+
+        document.getElementById('btnCrearAdmin').addEventListener('click', () => {
+            window.location.href = 'crear-admin.html';
+        });
+
+        document.getElementById('btnIrInicio').addEventListener('click', () => {
+            window.location.href = 'index.html';
         });
     </script>
 </body>

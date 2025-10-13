@@ -138,7 +138,7 @@ exports.register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt)
 
     // Crear usuario
-  await User.create({ username, email, password: hashedPassword })
+    await User.create({ username, email, password: hashedPassword })
 
     res.status(201).json({ message: 'Usuario registrado con éxito' })
   } catch (error) {
@@ -148,25 +148,31 @@ exports.register = async (req, res) => {
 }
 
 exports.login = async (req, res) => {
+  console.log('🔐 Petición de login recibida:', { email: req.body.email, timestamp: new Date().toISOString() })
   const { email, password } = req.body
 
   try {
     // Validar campos
     if (!email || !password) {
+      console.log('❌ Login fallido: campos faltantes')
       return res.status(400).json({ message: 'Email y contraseña son requeridos' })
     }
 
     // Buscar usuario
     const user = await User.findOne({ where: { email } })
     if (!user) {
+      console.log('❌ Login fallido: usuario no encontrado para email:', email)
       return res.status(400).json({ message: 'Usuario o contraseña incorrectos' })
     }
 
     // Comparar contraseña
     const isMatch = await bcrypt.compare(password, user.password)
     if (!isMatch) {
+      console.log('❌ Login fallido: contraseña incorrecta para email:', email)
       return res.status(400).json({ message: 'Usuario o contraseña incorrectos' })
     }
+
+    console.log('✅ Login exitoso para usuario:', email, 'rol:', user.role)
 
     // Generar token JWT
     const token = jwt.sign(

@@ -9,13 +9,14 @@
 
 <body>
     <h1>Iniciar Sesión</h1>
-    <form onsubmit="login(event)">
-        <input type="email" id="email" placeholder="Correo" required><br><br>
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Correo" required autocomplete="email"><br><br>
         <input type="password" id="password" placeholder="Contraseña" required><br><br>
         <button type="submit">Entrar</button>
+        <div id="login-error" style="color: red; margin-top: 10px;"></div>
     </form>
 
-    <script type="module" src="./js/auth.js"></script>
+    <script type="text/javascript" src="./js/auth.js"></script>
 </body>
 
 </html>

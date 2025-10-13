@@ -1,8 +1,6 @@
-/* eslint-disable  */
-
 require('dotenv').config({ path: '.env.test' })
 
-const db = require('./setup')
+const db = require('./setup-mysql')
 
 beforeAll(async () => {
   await db.connect()
