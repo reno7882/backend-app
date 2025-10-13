@@ -41,6 +41,7 @@ async function createServicesWithUTF8 () {
     // Crear cada servicio
     for (const servicio of servicios) {
       try {
+        // eslint-disable-next-line no-unused-vars
         const response = await axios.post('http://localhost:5000/services', servicio, {
           headers: {
             Authorization: `Bearer ${token}`,
