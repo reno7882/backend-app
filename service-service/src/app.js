@@ -38,34 +38,41 @@ connectDB()
 
 // Sincronizar modelos (crear tablas si no existen)
 if (process.env.NODE_ENV !== 'test') {
-  sequelize.sync({ force: true })
+  sequelize.sync()
     .then(() => {
-      console.log('📋 Tablas de Service Service sincronizadas (recreadas)')
-      // Insertar datos de ejemplo después de recrear
+      console.log('📋 Tablas de Service Service sincronizadas')
+      // Solo insertar datos si la tabla está vacía
       const Service = require('./models/Service')
-      Service.bulkCreate([
-        {
-          nombre: 'Desarrollo Web',
-          descripcion: 'Creación de sitios web responsivos y modernos',
-          precio: 1500.00,
-          userId: 1
-        },
-        {
-          nombre: 'Consultoría IT',
-          descripcion: 'Asesoría en tecnologías de la información',
-          precio: 800.00,
-          userId: 1
-        },
-        {
-          nombre: 'Diseño UX/UI',
-          descripcion: 'Diseño de interfaces de usuario intuitivas',
-          precio: 1200.00,
-          userId: 2
+      Service.count().then(count => {
+        if (count === 0) {
+          console.log('📝 Insertando datos de ejemplo...')
+          Service.bulkCreate([
+            {
+              nombre: 'Desarrollo Web',
+              descripcion: 'Creación de sitios web responsivos y modernos',
+              precio: 1500.00,
+              userId: 1
+            },
+            {
+              nombre: 'Consultoría IT',
+              descripcion: 'Asesoría en tecnologías de la información',
+              precio: 800.00,
+              userId: 1
+            },
+            {
+              nombre: 'Diseño UX/UI',
+              descripcion: 'Diseño de interfaces de usuario intuitivas',
+              precio: 1200.00,
+              userId: 2
+            }
+          ]).then(() => {
+            console.log('📦 Datos de ejemplo insertados')
+          }).catch(err => {
+            console.error('❌ Error insertando datos:', err)
+          })
+        } else {
+          console.log('✅ Datos ya existen, no se insertan ejemplos')
         }
-      ]).then(() => {
-        console.log('📦 Datos de ejemplo insertados')
-      }).catch(err => {
-        console.error('❌ Error insertando datos:', err)
       })
     })
     .catch(err => {

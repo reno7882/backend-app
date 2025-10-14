@@ -41,7 +41,7 @@ services:
 
   # Service Service
   service-service:
-    image: service-service:v9-utf8
+    image: service-service:v10-persistent
     container_name: service-service
     restart: always
     ports:
