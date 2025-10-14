@@ -1,306 +1,221 @@
-// const Service = require('../models/Service')
-
-// exports.createService = async (req, res) => {
-//   try {
-//     const service = new Service({
-//       ...req.body,
-//       createdBy: req.user.userId
-//     })
-//     const saved = await service.save()
-//     res.status(201).json(saved)
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al crear el servicio' })
-//   }
-// }
-
-// exports.getAllServices = async (req, res) => {
-//   const services = await Service.find()
-//   res.json(services)
-// }
-
-// exports.getServiceById = async (req, res) => {
-//   const service = await Service.findById(req.params.id)
-//   service
-//     ? res.json(service)
-//     : res.status(404).json({ message: 'Servicio no encontrado' })
-// }
-
-// exports.updateService = async (req, res) => {
-//   try {
-//     const updated = await Service.findByIdAndUpdate(req.params.id, req.body, { new: true })
-//     updated
-//       ? res.json(updated)
-//       : res.status(404).json({ message: 'Servicio no encontrado' })
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al actualizar' })
-//   }
-// }
-
-// exports.deleteService = async (req, res) => {
-//   try {
-//     const deleted = await Service.findByIdAndDelete(req.params.id)
-//     deleted
-//       ? res.json({ message: 'Servicio eliminado' })
-//       : res.status(404).json({ message: 'Servicio no encontrado' })
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al eliminar' })
-//   }
-// }
-
-// division entre fases de desarrollo fase 7 --------------------
-
-// const Service = require('../models/Service')
-
-// exports.createService = async (req, res) => {
-//   try {
-//     const service = new Service({
-//       ...req.body,
-//       creadoPor: req.user.userId // ✅ corregido aquí
-//     })
-//     const saved = await service.save()
-//     res.status(201).json(saved)
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al crear el servicio' })
-//   }
-// }
-
-// exports.getAllServices = async (req, res) => {
-//   try {
-//     const services = await Service.find().populate('creadoPor', 'email role') // ✅ opcional pero útil
-//     res.json(services)
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al obtener servicios' })
-//   }
-// }
-
-// exports.getServiceById = async (req, res) => {
-//   try {
-//     const service = await Service.findById(req.params.id)
-//     service
-//       ? res.json(service)
-//       : res.status(404).json({ message: 'Servicio no encontrado' })
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al obtener el servicio' })
-//   }
-// }
-
-// exports.updateService = async (req, res) => {
-//   try {
-//     const updated = await Service.findByIdAndUpdate(req.params.id, req.body, { new: true })
-//     updated
-//       ? res.json(updated)
-//       : res.status(404).json({ message: 'Servicio no encontrado' })
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al actualizar' })
-//   }
-// }
-
-// exports.deleteService = async (req, res) => {
-//   try {
-//     const deleted = await Service.findByIdAndDelete(req.params.id)
-//     deleted
-//       ? res.json({ message: 'Servicio eliminado' })
-//       : res.status(404).json({ message: 'Servicio no encontrado' })
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al eliminar' })
-//   }
-// }
-
-// division entre fases de desarrollo fase 8 VALIDACIONES --------------------
-// const { validationResult } = require('express-validator')
-// const Service = require('../models/Service')
-
-// exports.createService = async (req, res) => {
-//   // Validar errores de express-validator
-//   const errors = validationResult(req)
-//   if (!errors.isEmpty()) {
-//     return res.status(400).json({ errors: errors.array() })
-//   }
-
-//   try {
-//     const service = new Service({
-//       ...req.body,
-//       creadoPor: req.user.userId // 🟢 Campo correcto
-//     })
-//     const saved = await service.save()
-//     res.status(201).json(saved)
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al crear el servicio' })
-//   }
-// }
-
-// exports.getAllServices = async (req, res) => {
-//   try {
-//     const services = await Service.find().populate('creadoPor', 'email role') // ✅ opcional pero útil
-//     res.json(services)
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al obtener servicios' })
-//   }
-// }
-
-// exports.getServiceById = async (req, res) => {
-//   try {
-//     const service = await Service.findById(req.params.id)
-//     service
-//       ? res.json(service)
-//       : res.status(404).json({ message: 'Servicio no encontrado' })
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al obtener el servicio' })
-//   }
-// }
-
-// exports.updateService = async (req, res) => {
-//   try {
-//     const updated = await Service.findByIdAndUpdate(req.params.id, req.body, { new: true })
-//     updated
-//       ? res.json(updated)
-//       : res.status(404).json({ message: 'Servicio no encontrado' })
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al actualizar' })
-//   }
-// }
-
-// exports.deleteService = async (req, res) => {
-//   try {
-//     const deleted = await Service.findByIdAndDelete(req.params.id)
-//     deleted
-//       ? res.json({ message: 'Servicio eliminado' })
-//       : res.status(404).json({ message: 'Servicio no encontrado' })
-//   } catch (err) {
-//     res.status(500).json({ message: 'Error al eliminar' })
-//   }
-// }
-
-// division entre fases de desarrollo fase 9 OWNER SHIP CONTROL --------------------
-
-const { validationResult } = require('express-validator')
 const Service = require('../models/Service')
+const User = require('../models/User')
 
-exports.createService = async (req, res) => {
-  const errors = validationResult(req)
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() })
-  }
-
+// Obtener todos los servicios (público para home, filtrado para dashboard)
+const obtenerServicios = async (req, res) => {
   try {
-    const { nombre, descripcion, precio } = req.body
+    const usuario = req.usuario // Puede ser undefined si no está autenticado
+    let servicios
 
-    const service = await Service.create({
-      nombre,
-      description: descripcion, // Mapear descripcion -> description
-      price: precio, // Mapear precio -> price
-      userId: req.user.userId // Usar userId en lugar de creadoPor
-    })
-    res.status(201).json(service)
-  } catch (err) {
-    console.error('Error al crear servicio:', err)
-    res.status(500).json({ message: 'Error al crear el servicio' })
-  }
-}
-
-exports.getAllServicesPublic = async (req, res) => {
-  try {
-    console.log('🔍 Intentando obtener servicios públicos...')
-
-    // Vista pública: siempre mostrar todos los servicios
-    const services = await Service.findAll()
-    console.log('✅ Servicios obtenidos:', services.length, 'registros')
-
-    // Si no hay servicios, devolver array vacío
-    res.json(services || [])
-  } catch (err) {
-    console.error('❌ Error en getAllServicesPublic:', err.message)
-    console.error('Stack trace:', err.stack)
-
-    // En caso de error, devolver array vacío para evitar que el frontend falle
-    res.json([])
-  }
-}
-
-exports.getAllServices = async (req, res) => {
-  try {
-    let services
-    // eslint-disable-next-line no-trailing-spaces
-
-    // Filtrar según rol del usuario autenticado
-    if (req.user.role === 'superadmin') {
-      // Superadmin ve todos los servicios
-      services = await Service.findAll()
-    } else if (req.user.role === 'admin') {
-      // Admin regular solo ve sus propios servicios
-      services = await Service.findAll({
-        where: { userId: req.user.userId }
+    if (!usuario) {
+      // Vista pública: mostrar todos los servicios
+      servicios = await Service.findAll({
+        include: [{
+          model: User,
+          as: 'usuario',
+          attributes: ['id', 'nombre', 'rol']
+        }],
+        order: [['createdAt', 'DESC']]
+      })
+    } else if (usuario.rol === 'superadmin') {
+      // Superadmin: ver todos los servicios
+      servicios = await Service.findAll({
+        include: [{
+          model: User,
+          as: 'usuario',
+          attributes: ['id', 'nombre', 'rol']
+        }],
+        order: [['createdAt', 'DESC']]
+      })
+    } else if (usuario.rol === 'admin') {
+      // Admin: solo sus servicios
+      servicios = await Service.findAll({
+        where: { usuarioId: usuario.id },
+        include: [{
+          model: User,
+          as: 'usuario',
+          attributes: ['id', 'nombre', 'rol']
+        }],
+        order: [['createdAt', 'DESC']]
       })
     } else {
-      // Cliente u otro rol: no debería llegar aquí por los middlewares de autorización
-      return res.status(403).json({ message: 'Acceso denegado' })
+      // Cliente: ver todos los servicios (solo lectura)
+      servicios = await Service.findAll({
+        include: [{
+          model: User,
+          as: 'usuario',
+          attributes: ['id', 'nombre', 'rol']
+        }],
+        order: [['createdAt', 'DESC']]
+      })
     }
 
-    res.json(services)
-  } catch (err) {
-    res.status(500).json({ message: 'Error al obtener servicios' })
+    res.json({
+      error: false,
+      mensaje: 'Servicios obtenidos exitosamente',
+      total: servicios.length,
+      datos: servicios,
+      usuario: usuario
+        ? {
+          id: usuario.id,
+          nombre: usuario.nombre,
+          rol: usuario.rol
+        }
+        : null
+    })
+  } catch (error) {
+    console.error('Error al obtener servicios:', error)
+    res.status(500).json({
+      error: true,
+      mensaje: 'Error interno del servidor',
+      detalles: error.message
+    })
   }
 }
 
-exports.getServiceById = async (req, res) => {
+// Crear servicio (solo admin y superadmin)
+const crearServicio = async (req, res) => {
   try {
-    const service = await Service.findByPk(req.params.id)
-    service
-      ? res.json(service)
-      : res.status(404).json({ message: 'Servicio no encontrado' })
-  } catch (err) {
-    res.status(500).json({ message: 'Error al obtener el servicio' })
-  }
-}
-
-exports.updateService = async (req, res) => {
-  const errors = validationResult(req)
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() })
-  }
-
-  try {
-    const service = await Service.findByPk(req.params.id)
-    if (!service) {
-      return res.status(404).json({ message: 'Servicio no encontrado' })
-    }
-
-    // 🛡️ Ownership check
-    if (service.userId !== req.user.userId && req.user.role !== 'superadmin') {
-      return res.status(403).json({ message: 'No tienes permiso para modificar este servicio' })
-    }
-
-    // Mapear campos del frontend al modelo de base de datos
     const { nombre, descripcion, precio } = req.body
-    const updateData = {
-      nombre,
-      description: descripcion,
-      price: precio
+    const usuario = req.usuario
+
+    // Validaciones básicas
+    if (!nombre || !precio) {
+      return res.status(400).json({
+        error: true,
+        mensaje: 'Nombre y precio son obligatorios'
+      })
     }
 
-    await service.update(updateData)
-    res.json(service)
-  } catch (err) {
-    res.status(500).json({ message: 'Error al actualizar' })
+    // Crear servicio asociado al usuario
+    const nuevoServicio = await Service.create({
+      nombre,
+      descripcion,
+      precio: parseFloat(precio),
+      usuarioId: usuario.id
+    })
+
+    // Incluir datos del usuario en la respuesta
+    const servicioConUsuario = await Service.findByPk(nuevoServicio.id, {
+      include: [{
+        model: User,
+        as: 'usuario',
+        attributes: ['id', 'nombre', 'rol']
+      }]
+    })
+
+    res.status(201).json({
+      error: false,
+      mensaje: 'Servicio creado exitosamente',
+      servicio: servicioConUsuario
+    })
+  } catch (error) {
+    console.error('Error al crear servicio:', error)
+    res.status(500).json({
+      error: true,
+      mensaje: 'Error interno del servidor',
+      detalles: error.message
+    })
   }
 }
 
-exports.deleteService = async (req, res) => {
+// Actualizar servicio (solo propietario o superadmin)
+const actualizarServicio = async (req, res) => {
   try {
-    const service = await Service.findByPk(req.params.id)
-    if (!service) {
-      return res.status(404).json({ message: 'Servicio no encontrado' })
+    const { id } = req.params
+    const { nombre, descripcion, precio } = req.body
+    const usuario = req.usuario
+
+    // Buscar servicio
+    const servicio = await Service.findByPk(id)
+    if (!servicio) {
+      return res.status(404).json({
+        error: true,
+        mensaje: 'Servicio no encontrado'
+      })
     }
 
-    // 🛡️ Ownership check seguro
-    if (service.userId !== req.user.userId && req.user.role !== 'superadmin') {
-      return res.status(403).json({ message: 'No tienes permiso para eliminar este servicio' })
+    // Verificar permisos
+    if (usuario.rol !== 'superadmin' && servicio.usuarioId !== usuario.id) {
+      return res.status(403).json({
+        error: true,
+        mensaje: 'No tienes permisos para actualizar este servicio'
+      })
     }
 
-    await service.destroy()
-    res.json({ message: 'Servicio eliminado' })
-  } catch (err) {
-    console.error('Error en deleteService:', err) // para que puedas ver el error en consola
-    res.status(500).json({ message: 'Error al eliminar' })
+    // Actualizar servicio
+    await servicio.update({
+      nombre: nombre || servicio.nombre,
+      descripcion: descripcion !== undefined ? descripcion : servicio.descripcion,
+      precio: precio !== undefined ? parseFloat(precio) : servicio.precio
+    })
+
+    // Obtener servicio actualizado con usuario
+    const servicioActualizado = await Service.findByPk(id, {
+      include: [{
+        model: User,
+        as: 'usuario',
+        attributes: ['id', 'nombre', 'rol']
+      }]
+    })
+
+    res.json({
+      error: false,
+      mensaje: 'Servicio actualizado exitosamente',
+      servicio: servicioActualizado
+    })
+  } catch (error) {
+    console.error('Error al actualizar servicio:', error)
+    res.status(500).json({
+      error: true,
+      mensaje: 'Error interno del servidor',
+      detalles: error.message
+    })
   }
+}
+
+// Eliminar servicio (solo propietario o superadmin)
+const eliminarServicio = async (req, res) => {
+  try {
+    const { id } = req.params
+    const usuario = req.usuario
+
+    // Buscar servicio
+    const servicio = await Service.findByPk(id)
+    if (!servicio) {
+      return res.status(404).json({
+        error: true,
+        mensaje: 'Servicio no encontrado'
+      })
+    }
+
+    // Verificar permisos
+    if (usuario.rol !== 'superadmin' && servicio.usuarioId !== usuario.id) {
+      return res.status(403).json({
+        error: true,
+        mensaje: 'No tienes permisos para eliminar este servicio'
+      })
+    }
+
+    await servicio.destroy()
+
+    res.json({
+      error: false,
+      mensaje: 'Servicio eliminado exitosamente'
+    })
+  } catch (error) {
+    console.error('Error al eliminar servicio:', error)
+    res.status(500).json({
+      error: true,
+      mensaje: 'Error interno del servidor',
+      detalles: error.message
+    })
+  }
+}
+
+module.exports = {
+  obtenerServicios,
+  crearServicio,
+  actualizarServicio,
+  eliminarServicio
 }

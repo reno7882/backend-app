@@ -1,63 +1,20 @@
-// const mongoose = require('mongoose')
-
-// const userSchema = new mongoose.Schema({
-//   email: {
-//     type: String,
-//     required: true,
-//     unique: true,
-//     lowercase: true,
-//     trim: true
-//   },
-//   password: {
-//     type: String,
-//     required: true
-//   }
-// }, {
-//   timestamps: true // Crea campos createdAt y updatedAt automáticamente
-// })
-
-// module.exports = mongoose.model('User', userSchema)
-
-// División de código fase 5 -----------------------------
-
-// const mongoose = require('mongoose')
-
-// const userSchema = new mongoose.Schema({
-//   username: {
-//     type: String,
-//     required: true,
-//     unique: true
-//   },
-//   email: {
-//     type: String,
-//     required: true,
-//     unique: true,
-//     lowercase: true,
-//     trim: true
-//   },
-//   password: {
-//     type: String,
-//     required: true
-//   },
-//   role: {
-//     type: String,
-//     enum: ['admin', 'cliente'],
-//     default: 'cliente'
-//   }
-// }, { timestamps: true })
-
-// module.exports = mongoose.model('User', userSchema)
-
-// División de código fase 5 agreagar super admin -----------------------------
-
 const { DataTypes } = require('sequelize')
 const { sequelize } = require('../config/db')
+const bcrypt = require('bcryptjs')
 
 const User = sequelize.define('User', {
-  username: {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
+  },
+  nombre: {
     type: DataTypes.STRING,
     allowNull: false,
-    unique: true
+    validate: {
+      notEmpty: true,
+      len: [2, 100]
+    }
   },
   email: {
     type: DataTypes.STRING,
@@ -69,15 +26,51 @@ const User = sequelize.define('User', {
   },
   password: {
     type: DataTypes.STRING,
+    allowNull: false,
+    validate: {
+      len: [6, 255]
+    }
+  },
+  rol: {
+    type: DataTypes.ENUM('superadmin', 'admin', 'cliente'),
+    defaultValue: 'cliente',
     allowNull: false
   },
-  role: {
-    type: DataTypes.ENUM('admin', 'cliente', 'superadmin'),
-    defaultValue: 'cliente'
+  activo: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: true
   }
 }, {
+  tableName: 'usuarios',
   timestamps: true,
-  tableName: 'users'
+  hooks: {
+    // Encriptar contraseña antes de crear usuario
+    beforeCreate: async (user) => {
+      if (user.password) {
+        const salt = await bcrypt.genSalt(10)
+        user.password = await bcrypt.hash(user.password, salt)
+      }
+    },
+    // Encriptar contraseña antes de actualizar usuario
+    beforeUpdate: async (user) => {
+      if (user.changed('password')) {
+        const salt = await bcrypt.genSalt(10)
+        user.password = await bcrypt.hash(user.password, salt)
+      }
+    }
+  }
 })
+
+// Método para verificar contraseña
+User.prototype.verificarPassword = async function (password) {
+  return await bcrypt.compare(password, this.password)
+}
+
+// Método para obtener datos públicos del usuario
+User.prototype.toJSON = function () {
+  const user = { ...this.get() }
+  delete user.password // Nunca devolver la contraseña
+  return user
+}
 
 module.exports = User

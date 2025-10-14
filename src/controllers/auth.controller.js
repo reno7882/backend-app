@@ -1,193 +1,200 @@
-// exports.login = (req, res) => {
-//   res.json({ message: 'Login (aún no implementado)' })
-// }
-
-// exports.register = (req, res) => {
-//   res.json({ message: 'Registro (aún no implementado)' })
-// }
-
-// Division entre fases de desarrollo --------------------
-
-// const bcrypt = require('bcrypt')
-// const User = require('../models/User')
-
-// exports.register = async (req, res) => {
-//   const { email, password } = req.body
-
-//   try {
-//     // Validación básica
-//     if (!email || !password) {
-//       return res.status(400).json({ message: 'Email y contraseña son requeridos' })
-//     }
-
-//     // ¿Ya existe ese email?
-//     const existeUsuario = await User.findOne({ email })
-//     if (existeUsuario) {
-//       return res.status(400).json({ message: 'Ese email ya está registrado' })
-//     }
-
-//     // Encriptar contraseña
-//     const salt = await bcrypt.genSalt(10)
-//     const hashedPassword = await bcrypt.hash(password, salt)
-
-//     // Crear usuario
-//     const nuevoUsuario = new User({ email, password: hashedPassword })
-//     await nuevoUsuario.save()
-
-//     res.status(201).json({ message: 'Usuario registrado con éxito' })
-//   } catch (error) {
-//     console.error('Error en registro:', error.message)
-//     res.status(500).json({ message: 'Error del servidor' })
-//   }
-// }
-
-// Division entre fases de desarrollo --------------------
-
-// const jwt = require('jsonwebtoken')
-// const bcrypt = require('bcrypt')
-// const User = require('../models/User')
-
-// exports.register = async (req, res) => {
-//   const { email, password } = req.body
-
-//   try {
-//     // Validación básica
-//     if (!email || !password) {
-//       return res.status(400).json({ message: 'Email y contraseña son requeridos' })
-//     }
-
-//     // ¿Ya existe ese email?
-//     const existeUsuario = await User.findOne({ email })
-//     if (existeUsuario) {
-//       return res.status(400).json({ message: 'Ese email ya está registrado' })
-//     }
-
-//     // Encriptar contraseña
-//     const salt = await bcrypt.genSalt(10)
-//     const hashedPassword = await bcrypt.hash(password, salt)
-
-//     // Crear usuario
-//     const nuevoUsuario = new User({ email, password: hashedPassword })
-//     await nuevoUsuario.save()
-
-//     res.status(201).json({ message: 'Usuario registrado con éxito' })
-//   } catch (error) {
-//     console.error('Error en registro:', error.message)
-//     res.status(500).json({ message: 'Error del servidor' })
-//   }
-// }
-
-// exports.login = async (req, res) => {
-//   const { email, password } = req.body
-
-//   try {
-//     // Validar campos
-//     if (!email || !password) {
-//       return res.status(400).json({ message: 'Email y contraseña son requeridos' })
-//     }
-
-//     // Buscar usuario
-//     const user = await User.findOne({ email })
-//     if (!user) {
-//       return res.status(400).json({ message: 'Usuario o contraseña incorrectos' })
-//     }
-
-//     // Comparar contraseña
-//     const isMatch = await bcrypt.compare(password, user.password)
-//     if (!isMatch) {
-//       return res.status(400).json({ message: 'Usuario o contraseña incorrectos' })
-//     }
-
-//     // Generar token JWT
-//     const token = jwt.sign(
-//       { userId: user._id, email: user.email },
-//       process.env.JWT_SECRET,
-//       { expiresIn: '1h' }
-//     )
-
-//     res.json({ token })
-//   } catch (error) {
-//     console.error('Error en login:', error.message)
-//     res.status(500).json({ message: 'Error del servidor' })
-//   }
-// }
-
-// Division entre fases de desarrollo fase 5 --------------------
-
 const jwt = require('jsonwebtoken')
-const bcrypt = require('bcrypt')
 const User = require('../models/User')
 
-exports.register = async (req, res) => {
-  const { username, email, password } = req.body
+// Clave secreta para JWT (en producción debería estar en variables de entorno)
+const JWT_SECRET = 'tu_clave_secreta_super_segura_2024'
 
+// Generar token JWT
+const generarToken = (usuario) => {
+  return jwt.sign(
+    {
+      id: usuario.id,
+      email: usuario.email,
+      rol: usuario.rol
+    },
+    JWT_SECRET,
+    { expiresIn: '24h' }
+  )
+}
+
+// Registro de usuarios
+const registro = async (req, res) => {
   try {
-    // Validación básica
-    if (!username || !email || !password) {
-      return res.status(400).json({ message: 'Email y contraseña son requeridos' })
+    const { nombre, email, password, rol } = req.body
+
+    // Validaciones básicas
+    if (!nombre || !email || !password) {
+      return res.status(400).json({
+        error: true,
+        mensaje: 'Nombre, email y contraseña son obligatorios'
+      })
     }
 
-    // ¿Ya existe ese email?
-    const existeUsuario = await User.findOne({ where: { email } })
-    if (existeUsuario) {
-      return res.status(400).json({ message: 'Ese email ya está registrado' })
+    // Verificar si el email ya existe
+    const usuarioExistente = await User.findOne({ where: { email } })
+    if (usuarioExistente) {
+      return res.status(400).json({
+        error: true,
+        mensaje: 'El email ya está registrado'
+      })
     }
 
-    // Encriptar contraseña
-    const salt = await bcrypt.genSalt(10)
-    const hashedPassword = await bcrypt.hash(password, salt)
+    // Solo superadmin puede crear admins
+    const rolAsignado = rol === 'admin' || rol === 'superadmin' ? 'cliente' : (rol || 'cliente')
 
     // Crear usuario
-    await User.create({ username, email, password: hashedPassword })
+    const nuevoUsuario = await User.create({
+      nombre,
+      email,
+      password,
+      rol: rolAsignado
+    })
 
-    res.status(201).json({ message: 'Usuario registrado con éxito' })
+    // Generar token
+    const token = generarToken(nuevoUsuario)
+
+    res.status(201).json({
+      error: false,
+      mensaje: 'Usuario registrado exitosamente',
+      usuario: nuevoUsuario,
+      token
+    })
   } catch (error) {
-    console.error('Error en registro:', error.message)
-    res.status(500).json({ message: 'Error del servidor' })
+    console.error('Error en registro:', error)
+    res.status(500).json({
+      error: true,
+      mensaje: 'Error interno del servidor',
+      detalles: error.message
+    })
   }
 }
 
-exports.login = async (req, res) => {
-  console.log('🔐 Petición de login recibida:', { email: req.body.email, timestamp: new Date().toISOString() })
-  const { email, password } = req.body
-
+// Login de usuarios
+const login = async (req, res) => {
   try {
-    // Validar campos
+    const { email, password } = req.body
+
+    // Validaciones básicas
     if (!email || !password) {
-      console.log('❌ Login fallido: campos faltantes')
-      return res.status(400).json({ message: 'Email y contraseña son requeridos' })
+      return res.status(400).json({
+        error: true,
+        mensaje: 'Email y contraseña son obligatorios'
+      })
     }
 
-    // Buscar usuario
-    const user = await User.findOne({ where: { email } })
-    if (!user) {
-      console.log('❌ Login fallido: usuario no encontrado para email:', email)
-      return res.status(400).json({ message: 'Usuario o contraseña incorrectos' })
+    // Buscar usuario por email
+    const usuario = await User.findOne({ where: { email, activo: true } })
+    if (!usuario) {
+      return res.status(401).json({
+        error: true,
+        mensaje: 'Credenciales inválidas'
+      })
     }
 
-    // Comparar contraseña
-    const isMatch = await bcrypt.compare(password, user.password)
-    if (!isMatch) {
-      console.log('❌ Login fallido: contraseña incorrecta para email:', email)
-      return res.status(400).json({ message: 'Usuario o contraseña incorrectos' })
+    // Verificar contraseña
+    const passwordValida = await usuario.verificarPassword(password)
+    if (!passwordValida) {
+      return res.status(401).json({
+        error: true,
+        mensaje: 'Credenciales inválidas'
+      })
     }
 
-    console.log('✅ Login exitoso para usuario:', email, 'rol:', user.role)
+    // Generar token
+    const token = generarToken(usuario)
 
-    // Generar token JWT
-    const token = jwt.sign(
-      {
-        userId: user.id,
-        email: user.email,
-        role: user.role // Incluimos el rol del usuario en el token
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: '1h' }
-    )
-
-    res.json({ token, user })
+    res.json({
+      error: false,
+      mensaje: 'Login exitoso',
+      usuario,
+      token
+    })
   } catch (error) {
-    console.error('Error en login:', error.message)
-    res.status(500).json({ message: 'Error del servidor' })
+    console.error('Error en login:', error)
+    res.status(500).json({
+      error: true,
+      mensaje: 'Error interno del servidor',
+      detalles: error.message
+    })
   }
+}
+
+// Crear usuario (solo para superadmin)
+const crearUsuario = async (req, res) => {
+  try {
+    const { nombre, email, password, rol } = req.body
+    const usuarioActual = req.usuario // Viene del middleware de autenticación
+
+    // Solo superadmin puede crear usuarios
+    if (usuarioActual.rol !== 'superadmin') {
+      return res.status(403).json({
+        error: true,
+        mensaje: 'No tienes permisos para crear usuarios'
+      })
+    }
+
+    // Validaciones básicas
+    if (!nombre || !email || !password) {
+      return res.status(400).json({
+        error: true,
+        mensaje: 'Nombre, email y contraseña son obligatorios'
+      })
+    }
+
+    // Verificar si el email ya existe
+    const usuarioExistente = await User.findOne({ where: { email } })
+    if (usuarioExistente) {
+      return res.status(400).json({
+        error: true,
+        mensaje: 'El email ya está registrado'
+      })
+    }
+
+    // Crear usuario con el rol especificado
+    const nuevoUsuario = await User.create({
+      nombre,
+      email,
+      password,
+      rol: rol || 'cliente'
+    })
+
+    res.status(201).json({
+      error: false,
+      mensaje: `Usuario ${rol || 'cliente'} creado exitosamente`,
+      usuario: nuevoUsuario
+    })
+  } catch (error) {
+    console.error('Error al crear usuario:', error)
+    res.status(500).json({
+      error: true,
+      mensaje: 'Error interno del servidor',
+      detalles: error.message
+    })
+  }
+}
+
+// Obtener perfil del usuario actual
+const perfil = async (req, res) => {
+  try {
+    const usuario = req.usuario // Viene del middleware de autenticación
+
+    res.json({
+      error: false,
+      usuario
+    })
+  } catch (error) {
+    console.error('Error al obtener perfil:', error)
+    res.status(500).json({
+      error: true,
+      mensaje: 'Error interno del servidor'
+    })
+  }
+}
+
+module.exports = {
+  registro,
+  login,
+  crearUsuario,
+  perfil,
+  JWT_SECRET
 }
