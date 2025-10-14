@@ -1,54 +1,36 @@
-// src/models/Service.js
-// const mongoose = require('mongoose')
-
-// const serviceSchema = new mongoose.Schema({
-//   title: {
-//     type: String,
-//     required: true
-//   },
-//   description: String,
-//   createdBy: {
-//     type: mongoose.Schema.Types.ObjectId,
-//     ref: 'User'
-//   }
-// }, { timestamps: true })
-
-// module.exports = mongoose.model('Service', serviceSchema)
-
-// división de código fase 7 --------------------
-
+// Modelo de Servicio para Sesión 1 - CRUD básico sin usuarios
 const { DataTypes } = require('sequelize')
 const { sequelize } = require('../config/db')
 
 const Service = sequelize.define('Service', {
-  nombre: {
-    type: DataTypes.STRING,
-    allowNull: false
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
   },
-  description: {
+  nombre: {
+    type: DataTypes.STRING(100),
+    allowNull: false,
+    validate: {
+      notEmpty: true,
+      len: [1, 100]
+    }
+  },
+  descripcion: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  price: {
+  precio: {
     type: DataTypes.DECIMAL(10, 2),
-    allowNull: false
-  },
-  userId: {
-    type: DataTypes.INTEGER,
     allowNull: false,
-    references: {
-      model: 'users',
-      key: 'id'
+    validate: {
+      isDecimal: true,
+      min: 0
     }
   }
 }, {
-  timestamps: true,
-  tableName: 'services'
+  tableName: 'services',
+  timestamps: true
 })
-
-// Configurar asociaciones
-const User = require('./User')
-User.hasMany(Service, { foreignKey: 'userId', as: 'services' })
-Service.belongsTo(User, { foreignKey: 'userId', as: 'creator' })
 
 module.exports = Service
