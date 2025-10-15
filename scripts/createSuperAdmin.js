@@ -1,25 +1,52 @@
-// scripts/createSuperAdmin.js
-require('dotenv').config()
-const mongoose = require('mongoose')
-const bcrypt = require('bcrypt')
+// Script para crear el superadmin inicial - Sesión 4
+const { sequelize } = require('../src/config/db')
 const User = require('../src/models/User')
 
-mongoose.connect(process.env.MONGODB_URI).then(async () => {
-  const exists = await User.findOne({ email: 'admin@ejemplo.com' })
-  if (exists) {
-    console.log('❌ Ya existe un admin con ese correo')
-    process.exit()
+async function crearSuperAdmin () {
+  try {
+    console.log('🔄 Conectando a la base de datos...')
+    await sequelize.authenticate()
+    console.log('✅ Conexión establecida')
+
+    console.log('🔄 Sincronizando modelos...')
+    await sequelize.sync({ force: false })
+    console.log('✅ Modelos sincronizados')
+
+    // Verificar si ya existe un superadmin
+    const superadminExistente = await User.findOne({
+      where: { rol: 'superadmin' }
+    })
+
+    if (superadminExistente) {
+      console.log('⚠️  Ya existe un superadmin:')
+      console.log(`   Email: ${superadminExistente.email}`)
+      console.log(`   Nombre: ${superadminExistente.nombre}`)
+      return
+    }
+
+    // Crear superadmin
+    const superadmin = await User.create({
+      nombre: 'Super Administrador',
+      email: 'superadmin@empresa.com',
+      password: 'superadmin123',
+      rol: 'superadmin'
+    })
+
+    console.log('🎉 Superadmin creado exitosamente:')
+    console.log(`   ID: ${superadmin.id}`)
+    console.log(`   Email: ${superadmin.email}`)
+    console.log(`   Nombre: ${superadmin.nombre}`)
+    console.log(`   Rol: ${superadmin.rol}`)
+    console.log('')
+    console.log('📧 Credenciales de acceso:')
+    console.log('   Email: superadmin@empresa.com')
+    console.log('   Password: superadmin123')
+  } catch (error) {
+    console.error('❌ Error al crear superadmin:', error)
+  } finally {
+    await sequelize.close()
+    console.log('🔒 Conexión cerrada')
   }
+}
 
-  const hashedPassword = await bcrypt.hash('admin123', 10)
-  const admin = new User({
-    username: 'superadmin',
-    email: 'admin@ejemplo.com',
-    password: hashedPassword,
-    role: 'superadmin'
-  })
-
-  await admin.save()
-  console.log('✅ Superadmin creado con éxito')
-  process.exit()
-})
+crearSuperAdmin()

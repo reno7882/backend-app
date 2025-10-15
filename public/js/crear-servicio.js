@@ -1,6 +1,6 @@
 const API_URL = '/api/services'
 
-function getToken() {
+function getToken () {
   return localStorage.getItem('token')
 }
 

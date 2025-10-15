@@ -1,79 +1,76 @@
-// const mongoose = require('mongoose')
+const { DataTypes } = require('sequelize')
+const { sequelize } = require('../config/db')
+const bcrypt = require('bcryptjs')
 
-// const userSchema = new mongoose.Schema({
-//   email: {
-//     type: String,
-//     required: true,
-//     unique: true,
-//     lowercase: true,
-//     trim: true
-//   },
-//   password: {
-//     type: String,
-//     required: true
-//   }
-// }, {
-//   timestamps: true // Crea campos createdAt y updatedAt automáticamente
-// })
-
-// module.exports = mongoose.model('User', userSchema)
-
-// División de código fase 5 -----------------------------
-
-// const mongoose = require('mongoose')
-
-// const userSchema = new mongoose.Schema({
-//   username: {
-//     type: String,
-//     required: true,
-//     unique: true
-//   },
-//   email: {
-//     type: String,
-//     required: true,
-//     unique: true,
-//     lowercase: true,
-//     trim: true
-//   },
-//   password: {
-//     type: String,
-//     required: true
-//   },
-//   role: {
-//     type: String,
-//     enum: ['admin', 'cliente'],
-//     default: 'cliente'
-//   }
-// }, { timestamps: true })
-
-// module.exports = mongoose.model('User', userSchema)
-
-// División de código fase 5 agreagar super admin -----------------------------
-
-const mongoose = require('mongoose')
-
-const userSchema = new mongoose.Schema({
-  username: {
-    type: String,
-    required: true,
-    unique: true
+const User = sequelize.define('User', {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
+  },
+  nombre: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    validate: {
+      notEmpty: true,
+      len: [2, 100]
+    }
   },
   email: {
-    type: String,
-    required: true,
+    type: DataTypes.STRING,
+    allowNull: false,
     unique: true,
-    lowercase: true,
-    trim: true
+    validate: {
+      isEmail: true
+    }
   },
   password: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
+    validate: {
+      len: [6, 255]
+    }
   },
-  role: {
-    type: String,
-    enum: ['admin', 'cliente', 'superadmin'], // Agregamos superadmin
-    default: 'cliente'
+  rol: {
+    type: DataTypes.ENUM('superadmin', 'admin', 'cliente'),
+    defaultValue: 'cliente',
+    allowNull: false
+  },
+  activo: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: true
   }
-}, { timestamps: true })
+}, {
+  tableName: 'usuarios',
+  timestamps: true,
+  hooks: {
+    // Encriptar contraseña antes de crear usuario
+    beforeCreate: async (user) => {
+      if (user.password) {
+        const salt = await bcrypt.genSalt(10)
+        user.password = await bcrypt.hash(user.password, salt)
+      }
+    },
+    // Encriptar contraseña antes de actualizar usuario
+    beforeUpdate: async (user) => {
+      if (user.changed('password')) {
+        const salt = await bcrypt.genSalt(10)
+        user.password = await bcrypt.hash(user.password, salt)
+      }
+    }
+  }
+})
 
-module.exports = mongoose.model('User', userSchema)
+// Método para verificar contraseña
+User.prototype.verificarPassword = async function (password) {
+  return await bcrypt.compare(password, this.password)
+}
+
+// Método para obtener datos públicos del usuario
+User.prototype.toJSON = function () {
+  const user = { ...this.get() }
+  delete user.password // Nunca devolver la contraseña
+  return user
+}
+
+module.exports = User

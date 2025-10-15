@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   form.addEventListener('submit', registrarCliente)
 })
 
-async function registrarCliente(event) {
+async function registrarCliente (event) {
   event.preventDefault()
 
   const username = document.getElementById('username').value.trim()
