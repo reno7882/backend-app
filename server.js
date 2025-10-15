@@ -24,6 +24,30 @@ app.get('/api/saludo', (req, res) => {
   })
 })
 
+// Ruta para servicios públicos (simulada)
+app.get('/api/services/publicos', (req, res) => {
+  res.json({
+    error: false,
+    mensaje: 'Servicios obtenidos correctamente',
+    datos: [
+      {
+        id: 1,
+        nombre: 'Servicio de Ejemplo 1',
+        descripcion: 'Este es un servicio de ejemplo',
+        precio: 100,
+        categoria: 'general'
+      },
+      {
+        id: 2,
+        nombre: 'Servicio de Ejemplo 2',
+        descripcion: 'Otro servicio de ejemplo',
+        precio: 200,
+        categoria: 'especial'
+      }
+    ]
+  })
+})
+
 // Manejo de errores
 app.use((err, req, res, next) => {
   console.error(err.stack)
